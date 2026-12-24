@@ -12,7 +12,7 @@ export async function GET() {
             name: products.name,
             price: products.price,
             category: categories.name,
-            // ZAHTEV 4: polje quantity
+            quantity: products.quantity,
         })
         .from(products)
         .innerJoin(categories, eq(products.categoryId, categories.id))

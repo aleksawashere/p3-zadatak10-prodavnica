@@ -14,6 +14,6 @@ export const products = pgTable("products", {
     price: integer().notNull(),
     inStock: boolean("in_stock").default(true).notNull(),
     categoryId: uuid("category_id").references(() => categories.id).notNull(),
-    // ZAHTEV 4: kolona quantity
+    quantity: integer().default(0).notNull(),
     createdAt: timestamp("created_at").defaultNow(),
 });
