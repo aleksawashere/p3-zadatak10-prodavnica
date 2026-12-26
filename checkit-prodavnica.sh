@@ -36,15 +36,15 @@ def next_js():
     ok(6, 1, o[0] == 200 and isinstance(o[1], dict) and o[1].get("id") == P, "DELETE: 200 i { id }")
     ok(6, 1, o[0] == 200 and sql(f"SELECT count(*) FROM products WHERE id='{P}'") == "0", "DELETE: proizvod obrisan iz baze")
     f = "src/components/ProductsClient.tsx"; t = citaj(f)
-    ok(7, 1, klijentska(f, "useState", "useEffect", r"/api/products"), "ProductsClient: useState, useEffect i /api/products")
+    ok(7, 1, klijentska(f, "useState", "useEffect", r"fetch\(\s*[\"'`]/api/products"), "ProductsClient: useState, useEffect i /api/products")
     ok(7, 1, "Učitavanje..." in strana("/proizvodi"), "stranica prvo prikazuje Učitavanje...")
-    ok(7, .5, re.search(r"\[\s*reload\s*\]", t), "useEffect zavisi od reload")
+    ok(7, .5, re.search(r"\[\s*reload\s*\]", t) or len(re.findall(r"handleLoad\(\)", t)) >= 3, "useEffect učitava proizvode, i ponovo se učitavaju posle izmene")
     ok(7, .5, "Nema proizvoda." in t, "tekst Nema proizvoda.")
     c = citaj("src/components/ProductCard.tsx")
     ok(8, 1, all(re.search(i + r"\??\s*:", c) for i in ("quantity", "onPlus", "onMinus", "onDelete")), "ProductCard: props quantity, onPlus, onMinus, onDelete")
     ok(8, .5, "Na stanju" in c and "Rasprodato" in c, "tekst Na stanju i Rasprodato")
     ok(8, .5, "disabled" in c, "dugme - isključeno kada je količina 0")
-    ok(8, 1, "PATCH" in t and "DELETE" in t and "<ProductCard" in t, "ProductsClient šalje PATCH i DELETE i koristi ProductCard")
+    ok(8, 1, re.search(r"method:\s*[\"']PATCH", t) and re.search(r"method:\s*[\"']DELETE", t) and "<ProductCard" in t, "ProductsClient šalje PATCH i DELETE i koristi ProductCard")
 
 URL = f"http://localhost:{PORT}"
 APP, DB, IMG = f"{U}-app", f"{U}-baza", f"{U}-web"
@@ -111,7 +111,7 @@ ok(2, .25, "env/web.env" in sirovo and "env/database.env" in sirovo and "env_fil
 mr = [k for k, v in c.get("networks", {}).items() if (v or {}).get("name") == f"{U}-mreza"]
 ok(2, .5, bool(mr) and re.search(rf"name:\s*[\"']?{U}-mreza", sirovo) and all(mr[0] in (x.get("networks") or {}) for x in (w, b)), f"mreža sa eksplicitnim imenom {U}-mreza na oba servisa")
 mw, mb = meta(w), meta(b)
-ok(2, .25, mw.get("/app", {}).get("type") == "bind" and "/app/node_modules" in mw and "/app/.next" in mw, "volumeni servisa web")
+ok(2, .25, c.get("name") == f"{U}-{APLIKACIJA}" and mw.get("/app", {}).get("type") == "bind" and "/app/node_modules" in mw and "/app/.next" in mw, "volumeni servisa web")
 ok(2, .25, mb.get("/var/lib/postgresql/data", {}).get("source") == f"{U}-pgdata", f"volumen {U}-pgdata")
 z = (w.get("depends_on") or {}).get("database") or {}
 ok(2, .5, "pg_isready" in " ".join(map(str, (b.get("healthcheck") or {}).get("test") or [])) and z.get("condition") == "service_healthy", "provera baze i čekanje da baza bude zdrava")
