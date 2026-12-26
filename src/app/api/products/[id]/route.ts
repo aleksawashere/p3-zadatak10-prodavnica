@@ -5,12 +5,13 @@ import { NextResponse } from "next/server";
 
 type Params = { params: Promise<{ id: string }> };
 
-// PATCH /api/products/[id] – menja količinu: 400 / 404 / 200
+// PATCH /api/products/[id]
 export async function PATCH(req: Request, { params }: Params) {
     const { id } = await params;
-    const { quantity } = (await req.json()) as { quantity?: unknown };
+    const { quantity } = (await req.json()) as { quantity: number };
 
-    if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 0) {
+    // ZAHTEV 5: neispravna količina (400), izmeniti količinu (200), proizvod ne postoji (404)
+    if (!Number.isInteger(quantity) || quantity < 0) {
         return NextResponse.json({ error: "Količina mora biti ceo broj, 0 ili veći" }, { status: 400 });
     }
 
@@ -26,10 +27,11 @@ export async function PATCH(req: Request, { params }: Params) {
     return NextResponse.json(product);
 }
 
-// DELETE /api/products/[id] – briše proizvod: 404 / 200
+// DELETE /api/products/[id]
 export async function DELETE(_req: Request, { params }: Params) {
     const { id } = await params;
 
+    // ZAHTEV 6: obrisati proizvod (200), proizvod ne postoji (404)
     const [product] = await db
         .delete(products)
         .where(eq(products.id, id))

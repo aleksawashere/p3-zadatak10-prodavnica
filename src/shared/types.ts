@@ -4,5 +4,6 @@ export type ProductDto = {
     name: string;
     price: number;
     category: string;
+    // ZAHTEV 4: polje quantity
     quantity: number;
 };

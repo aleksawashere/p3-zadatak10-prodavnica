@@ -5,39 +5,45 @@ import { ProductDto } from "@/shared/types";
 import { useEffect, useState } from "react";
 
 export default function ProductsClient() {
+    // ZAHTEV 7: stanja products i loading
     const [products, setProducts] = useState<ProductDto[]>([]);
     const [loading, setLoading] = useState(true);
-    const [reload, setReload] = useState(0);
 
-    useEffect(() => {
-        const loadProducts = async () => {
-            const res = await fetch("/api/products");
-            const data = await res.json();
-            setProducts(data);
-            setLoading(false);
-        };
-        loadProducts();
-    }, [reload]);
+    const handleLoad = async () => {
+        // ZAHTEV 7: učitati proizvode sa GET /api/products
+        const res = await fetch("/api/products");
+        const data = await res.json();
+        setProducts(data);
+        setLoading(false);
+    };
 
     const changeQuantity = async (id: string, quantity: number) => {
+        // ZAHTEV 8: poslati novu količinu, pa ponovo učitati proizvode
         await fetch(`/api/products/${id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ quantity }),
         });
-        setReload(reload + 1);
+        handleLoad();
     };
 
     const deleteProduct = async (id: string) => {
+        // ZAHTEV 8: obrisati proizvod, pa ponovo učitati proizvode
         await fetch(`/api/products/${id}`, { method: "DELETE" });
-        setReload(reload + 1);
+        handleLoad();
     };
 
-    if (loading) return <p>Učitavanje...</p>;
-    if (products.length === 0) return <p>Nema proizvoda.</p>;
+    useEffect(() => {
+        // ZAHTEV 7: pozvati handleLoad
+        handleLoad();
+    }, []);
 
     return (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+            {/* ZAHTEV 7: tekst dok se proizvodi učitavaju i tekst kada ih nema */}
+            {loading && <p>Učitavanje...</p>}
+            {!loading && products.length === 0 && <p>Nema proizvoda.</p>}
+            {/* ZAHTEV 8: prikazati svaki proizvod komponentom ProductCard */}
             {products.map((p) => (
                 <ProductCard
                     key={p.id}
